@@ -1,26 +1,176 @@
-@import "tailwindcss";
+/* ============================================================
+   FILE: app/globals.css
+   PURPOSE: Global styles and CSS design system variables.
+   This is imported ONCE in app/layout.tsx and applies to everything.
+   
+   Key sections:
+   1. Tailwind directives (must be at top)
+   2. CSS custom properties (design tokens — colors, spacing, fonts)
+   3. Reset / base styles
+   4. Global typography helpers
+   5. Scrollbar and selection styling
+   6. Keyframe animations used by multiple components
+   ============================================================ */
 
+/* ── Tailwind Base Imports ────────────────────────────────── */
+/* These three lines inject Tailwind's styles into the page. */
+/* @tailwind base     = normalize/reset styles */
+/* @tailwind components = component classes (we barely use these) */
+/* @tailwind utilities  = all the utility classes like "flex", "p-4", etc. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Design System: CSS Custom Properties (Variables) ────── */
+/* All colors and spacing values live here as CSS variables.
+   This means: change ONE value here → updates everywhere in the app.
+   Variable names start with --color-, --font-, or --radius-  */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Font families — set by next/font in layout.tsx, consumed here */
+  --font-display: "Bebas Neue", sans-serif; /* Used for headings/logo */
+  --font-body: "Inter", sans-serif;         /* Used for all body text */
+
+  /* Color palette — dark cinematic theme */
+  --color-bg: #09090b;              /* Darkest — page background (near black) */
+  --color-surface: #141417;         /* Cards, inputs background */
+  --color-surface-raised: #1c1c21;  /* Slightly lighter — hover states, skeletons */
+  --color-border: rgba(255, 255, 255, 0.08); /* Subtle white borders */
+  --color-accent: #e8c547;          /* Gold/yellow — primary brand color */
+  --color-accent-dim: rgba(232, 197, 71, 0.15); /* Accent at 15% opacity (focus rings, badges) */
+  --color-text-primary: #f4f4f5;    /* Main text — near white */
+  --color-text-secondary: #a1a1aa;  /* Secondary text — medium gray */
+  --color-text-muted: #52525b;      /* Muted text — dark gray (placeholders, labels) */
+  --color-danger: #ef4444;          /* Red — used for low ratings */
+  --color-success: #22c55e;         /* Green — used for high ratings */
+
+  /* Border radius scale — referenced by components for consistent rounding */
+  --radius-sm: 6px;   /* Small elements: badges, tags */
+  --radius-md: 12px;  /* Medium elements: cards, inputs, buttons */
+  --radius-lg: 18px;  /* Large elements: posters, modals */
+
+  /* Custom easing curve — smoother than default "ease" */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ── CSS Reset ───────────────────────────────────────────── */
+/* Remove default browser margin/padding and enforce box-sizing */
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* Width includes padding+border (more predictable) */
+  margin: 0;
+  padding: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;         /* Smooth scroll when jumping to anchors */
+  -webkit-text-size-adjust: 100%;  /* Prevent iOS from auto-zooming text */
+}
+
+/* ── Body Base Styles ─────────────────────────────────────── */
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100dvh; /* dvh = dynamic viewport height (handles mobile browser bars) */
+  -webkit-font-smoothing: antialiased;    /* Smoother fonts on macOS/iOS */
+  -moz-osx-font-smoothing: grayscale;    /* Smoother fonts on macOS Firefox */
+}
+
+/* ── Typography Helpers ──────────────────────────────────── */
+/* Utility class — add className="font-display" to use Bebas Neue */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em; /* Slight letter spacing improves display font readability */
+}
+
+/* ── Accessibility: Focus Ring ───────────────────────────── */
+/* :focus-visible = only shows focus ring when navigating via keyboard
+   (not on mouse click, which avoids the ugly outline on button clicks) */
+:focus-visible {
+  outline: 2px solid var(--color-accent); /* Gold ring matches brand color */
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Custom Scrollbar ─────────────────────────────────────── */
+/* Makes the browser scrollbar match our dark theme */
+::-webkit-scrollbar {
+  width: 6px;   /* Thinner than default */
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg); /* Track matches page background */
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-text-muted);   /* Thumb is dark gray */
+  border-radius: 99px;                    /* Pill shaped */
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary); /* Lighter on hover */
+}
+
+/* ── Text Selection Color ─────────────────────────────────── */
+/* What text looks like when user drags to select it */
+::selection {
+  background: var(--color-accent-dim); /* Gold tint background */
+  color: var(--color-accent);          /* Gold text */
+}
+
+/* ── Keyframe Animations ──────────────────────────────────── */
+/* fadeUp: elements enter from slightly below with fade-in */
+/* Used by MovieCard items in MovieGrid with staggered delays */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px); /* Start 16px below final position */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);    /* End at natural position */
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* shimmer: the "loading" animation on skeleton cards */
+/* Creates a shiny sweep effect by animating background-position */
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0; /* Start sweep off-screen left */
+  }
+  100% {
+    background-position: 400px 0;  /* End sweep off-screen right */
+  }
+}
+
+/* pulse-glow: subtle glow pulse for interactive elements */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(232, 197, 71, 0);   /* No glow */
+  }
+  50% {
+    box-shadow: 0 0 20px 4px rgba(232, 197, 71, 0.2); /* Gold glow at peak */
+  }
+}
+
+/* ── Animation Utility Classes ───────────────────────────── */
+/* Apply .animate-fade-up to any element to trigger the fadeUp animation */
+/* Used in MovieGrid.tsx with animation-delay to stagger card entrances */
+.animate-fade-up {
+  animation: fadeUp 0.5s var(--ease-out) both;
+  /* "both" = apply animation styles before it starts AND keep end state after */
+}
+
+/* .skeleton applied to loading placeholder elements */
+/* The gradient sweep + shimmer animation creates the "loading" effect */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface) 25%,         /* Dark → */
+    var(--color-surface-raised) 50%,  /* → Light (the "shine") → */
+    var(--color-surface) 75%          /* → Dark again */
+  );
+  background-size: 800px 100%; /* Wide gradient so the sweep is visible */
+  animation: shimmer 1.6s infinite linear; /* Continuously sweep left→right */
 }
